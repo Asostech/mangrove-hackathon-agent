@@ -1,0 +1,63 @@
+# Ranges below give development flexibility (esp. for the fast-moving Alpha
+# Mangrove SDKs). For a REPRODUCIBLE install pinned to known-good versions,
+# install from the generated lockfile instead:  pip install -r requirements.lock
+fastapi>=0.115.0
+uvicorn[standard]>=0.32.0
+pydantic>=2.0.0
+httpx>=0.27.0
+x402[evm,fastapi]>=2.2.0
+cdp-sdk>=1.0.0
+mcp[cli]>=1.2.0
+google-cloud-secret-manager>=2.20.0
+PyJWT>=2.9.0
+
+# mangrove-agent SDKs + infra.
+# Upper bounds pinned at the next minor: both SDKs are at 0.1.x (Alpha)
+# and minor bumps may carry breaking changes. Revisit pins when either
+# stabilizes to 1.0.
+# Note: there is no `mangrove-kb` package pinned here — all KB access
+# flows through mangrove_ai.kb.*, which the mangroveai SDK already
+# transitively provides. A previous `mangrove-kb>=1.0.0` pin was
+# impossible to resolve (upstream tops out at 0.5.0) and blocked fresh
+# pip installs.
+#
+# Note: PyPI distribution name is `mangroveai` (no hyphen); the import
+# path is `from mangrove_ai import ...`. Distribution-name-≠-import-name
+# is normal Python packaging (Pillow/PIL, beautifulsoup4/bs4, etc.).
+# An attempted PyPI rename to `mangrove-ai` was rejected by PyPI's
+# similarity check — that's why we kept the dist name as-is.
+# Floor raised to 1.5.1: that release fixed the Oracle experiment
+# validate/pause response models (ExperimentValidation; experiment_id
+# optional on ExperimentStatus). The agent's oracle service reads those
+# two endpoints via the transport directly as a version-independent
+# safeguard, so it works on >=1.5.1 without depending on the typed model.
+# Floor raised to 1.5.2: fixed the Oracle data_query response model
+# (DataQueryResponse.table now optional + total_bytes_billed/
+# cost_estimate_usd/next_page_token added) and DataQueryRequest.order_by
+# ([{col,dir}] not [str]) — the agent's oracle_data_query MCP tool parses
+# the typed DataQueryResponse, so it crashed on <1.5.2 against the live
+# (v0.15.7) Oracle. Also corrected SimulateRunResponse to the real shape.
+# Floor raised to 1.7.2: completes the Oracle data-query DSL realignment
+# (DataQueryRequest now sends page_token + a typed filter op + numeric
+# bounds matching the server) and adds launch_experiment_and_wait() and the
+# signals category filter. The agent already resolves to 1.7.x at install
+# time, so this only raises the floor to match what it actually runs against.
+mangroveai>=1.12.0,<2.0.0
+# mangrovemarkets 1.0.0 moved EVM wallet keypair generation client-side.
+# The agent's wallet_manager.create_wallet() is unaffected — the SDK
+# call signature is unchanged, only the implementation shifted from
+# server-side to local. Pinning to >=1.0.2 guarantees the leak-surface
+# fix is in place. See post-mortem: docs/incidents/2026-04-24-eip7702-drain.md
+# Same dist-name-vs-import-name story as mangroveai above.
+# >=1.1.0 carries KrakenClient (BYOK) + TradeRecord + broker attribution
+# (SDK PR #50), which the CEX BYOK + OAuth paths depend on.
+mangrovemarkets>=1.1.0,<2.0.0
+apscheduler[sqlalchemy]>=3.10
+cryptography>=42
+keyring>=24
+structlog>=24
+
+# Dev/test
+pytest>=8.0.0
+pytest-asyncio>=0.23.0
+ruff>=0.8.0

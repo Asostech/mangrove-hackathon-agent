@@ -1,0 +1,8 @@
+{
+  "mcpServers": {
+    "mangrove-agent": {
+      "type": "streamableHttp",
+      "url": "http://localhost:9080/mcp/"
+    }
+  }
+}
