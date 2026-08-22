@@ -52,7 +52,7 @@ mangroveai>=1.12.0,<2.0.0
 # >=1.1.0 carries KrakenClient (BYOK) + TradeRecord + broker attribution
 # (SDK PR #50), which the CEX BYOK + OAuth paths depend on.
 mangrovemarkets>=1.1.0,<2.0.0
-apscheduler[sqlalchemy]>=3.10
+apscheduler[sqlalchemy]>=3.11.3
 cryptography>=42
 keyring>=24
 structlog>=24
